@@ -16,6 +16,7 @@ function normalizeHex(input) {
 }
 
 function inRange(name, v, lo, hi, whole) {
+  if (String(v).trim() === "") throw new Error(`${name} needs a value from ${lo} to ${hi}.`);
   const n = Number(v);
   if (!Number.isFinite(n) || n < lo || n > hi || (whole && !Number.isInteger(n)))
     throw new Error(`${name} must be ${whole ? "a whole number " : ""}from ${lo} to ${hi}, not ${v}.`);
@@ -208,6 +209,13 @@ function commandFor(s) {
   if (s.hex) out.push("--hex");
   return out.join(" ");
 }
+function lightFromPad(x, y, previousAzimuth) {
+  const t = Math.min(1, Math.hypot(x, y));
+  let az = Math.round((Math.atan2(x, -y) * 180) / Math.PI);
+  if (az < 0) az += 360;
+  return { azimuth: t < 0.02 ? previousAzimuth : az % 360, altitude: Math.round(90 - t * 80) };
+}
+
 function describeLight(s) {
   const where = ["top", "top right", "right", "bottom right", "bottom", "bottom left", "left", "top left"][Math.round(s.azimuth / 45) % 8];
   return s.altitude >= 90 ? "Light from straight above" : `Light from the ${where}, ${s.altitude}° up`;
@@ -304,6 +312,7 @@ function render() {
   const s = current(), e = elevation(s);
   $("chip").style.background = s.surface;
   $("title").textContent = "Elevation for " + s.surface;
+  document.title = "ukibori " + s.surface;
   $("softv").value = s.softness; $("strv").value = s.strength; $("layv").value = s.layers;
   $("surface").value = s.surface.toLowerCase();
   document.querySelectorAll("[data-hex]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.hex === s.surface)));
@@ -323,11 +332,8 @@ function render() {
 }
 
 function setLight(x, y) {
-  const t = Math.min(1, Math.hypot(x, y));
-  let az = Math.round(Math.atan2(x, -y) * 180 / Math.PI);
-  if (az < 0) az += 360;
-  state.azimuth = t < 0.02 ? state.azimuth : az % 360;
-  state.altitude = Math.round(90 - t * 80);
+  const p = lightFromPad(x, y, state.azimuth);
+  state.azimuth = p.azimuth; state.altitude = p.altitude;
   render();
 }
 
@@ -434,7 +440,8 @@ function main(argv) {
       html: { type: "boolean" }, out: { type: "string" }, help: { type: "boolean", short: "h" },
     } });
   } catch (err) {
-    return fail(/ambiguous/.test(err.message) ? "Values can't start with a dash. Levels look like 0,1,3,6,12,24." : err.message);
+    const opt = /ambiguous/.test(err.message) && /'(--[a-z-]+)'/.exec(err.message);
+    return fail(opt ? `${opt[1]} can't take a value starting with a dash. Negative numbers aren't allowed.` : err.message);
   }
   const v = a.values;
   if (v.help) return console.log(USAGE);
@@ -445,9 +452,9 @@ function main(argv) {
     if (v.light !== undefined) {
       const parts = v.light.split(",");
       if (parts.length !== 2 || parts.some((x) => x.trim() === "")) throw new Error("--light takes two numbers, like 315,50.");
-      [partial.azimuth, partial.altitude] = parts.map(Number);
+      [partial.azimuth, partial.altitude] = parts;
     }
-    for (const k of ["softness", "strength", "layers"]) if (v[k] !== undefined) partial[k] = Number(v[k]);
+    for (const k of ["softness", "strength", "layers"]) if (v[k] !== undefined) partial[k] = v[k];
     if (v.levels !== undefined) partial.levels = v.levels;
     if (v.dark !== undefined) partial.dark = v.dark;
     if (v["no-tint"]) partial.tint = false;
@@ -473,4 +480,4 @@ function main(argv) {
 const invoked = process.argv[1] && (() => { try { return realpathSync(process.argv[1]) === realpathSync(SELF); } catch { return false; } })();
 if (invoked) main(process.argv.slice(2));
 
-export { normalizeHex, hexToOklch, oklchToHex, settings, elevation, toCss, toTailwind, toJson, commandFor, describeLight, engineSource, page, text };
+export { normalizeHex, hexToOklch, oklchToHex, settings, elevation, toCss, toTailwind, toJson, commandFor, describeLight, lightFromPad, engineSource, page, text };

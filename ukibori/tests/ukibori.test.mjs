@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
-import { normalizeHex, settings, elevation, toCss, toTailwind, toJson, commandFor, engineSource, page } from "../scripts/ukibori.mjs";
+import { normalizeHex, settings, elevation, toCss, toTailwind, toJson, commandFor, engineSource, page, lightFromPad } from "../scripts/ukibori.mjs";
 
 const SCRIPT = fileURLToPath(new URL("../scripts/ukibori.mjs", import.meta.url));
 const run = (...a) => spawnSync(process.execPath, [SCRIPT, ...a], { encoding: "utf8" });
@@ -198,4 +198,44 @@ test("tailwind level 0 keeps rings working", () => {
   const tw = toTailwind(settings({ surface: "#efe9e1" }));
   assert.match(tw, /--ukibori-shadow-0: 0 0 #0000;/);
   assert.doesNotMatch(tw, /--ukibori-shadow-\d+: none/);
+});
+
+test("a dash value names its own option", () => {
+  for (const [opt, val] of [["--softness", "-1"], ["--light", "-10,50"], ["--strength", "-0.5"]]) {
+    const r = run("#efe9e1", opt, val);
+    assert.equal(r.status, 1);
+    assert.ok(r.stderr.includes(opt), r.stderr);
+    assert.doesNotMatch(r.stderr, /Levels look like/);
+  }
+});
+
+test("errors echo what was typed, not NaN", () => {
+  const r = run("#efe9e1", "--softness", "abc");
+  assert.match(r.stderr, /not abc\./);
+  assert.doesNotMatch(r.stderr, /NaN/);
+});
+
+test("empty values are rejected", () => {
+  for (const a of [["--softness", ""], ["--levels", ""], ["--layers", " "], ["--light", ","]]) {
+    const r = run("#efe9e1", ...a);
+    assert.equal(r.status, 1, a.join(" "));
+    assert.equal(r.stderr.trim().split("\n").length, 1);
+  }
+  assert.throws(() => settings({ surface: "#efe9e1", strength: "" }));
+});
+
+test("the light pad maps positions to whole degrees", () => {
+  assert.deepEqual(lightFromPad(0, -1, 315), { azimuth: 0, altitude: 10 });
+  assert.deepEqual(lightFromPad(1, 0, 315), { azimuth: 90, altitude: 10 });
+  assert.deepEqual(lightFromPad(-3, 0, 315), { azimuth: 270, altitude: 10 });
+  assert.deepEqual(lightFromPad(0, 0, 123), { azimuth: 123, altitude: 90 });
+  assert.deepEqual(lightFromPad(-0.3, -0.3, 0), { azimuth: 315, altitude: 56 });
+  const p = lightFromPad(0.123, 0.456, 0);
+  assert.ok(Number.isInteger(p.azimuth) && Number.isInteger(p.altitude));
+});
+
+test("page uses the engine's pad mapping and keeps its title in step", () => {
+  const h = page(settings({ surface: "#efe9e1" }));
+  assert.match(h, /lightFromPad\(x, y, state\.azimuth\)/);
+  assert.match(h, /document\.title = /);
 });
