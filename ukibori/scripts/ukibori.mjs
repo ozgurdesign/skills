@@ -167,8 +167,9 @@ function tokenLines(mode, prefix, pad) {
   return out.join("\n");
 }
 
-function variables(s, prefix) {
+function variables(s, prefix, flat = "none") {
   const e = elevation(s);
+  for (const m of [e.light, e.dark]) m.shadows = m.shadows.map((v) => (v === "none" ? flat : v));
   return [
     `:root {\n${tokenLines(e.light, prefix, "  ")}\n}`,
     `.dark {\n${tokenLines(e.dark, prefix, "  ")}\n}`,
@@ -186,7 +187,7 @@ function toTailwind(s) {
   for (let i = 0; i < n; i++) map.push(`  --color-surface-${i}: var(--ukibori-surface-${i});`);
   for (let i = 0; i < n; i++) map.push(`  --shadow-${i}: var(--ukibori-shadow-${i});`);
   return `/* After @import "tailwindcss". Gives bg-surface-N and shadow-N, which switch to dark on their own. */\n\n`
-    + `@theme inline {\n${map.join("\n")}\n}\n\n${variables(s, "ukibori-")}\n`;
+    + `@theme inline {\n${map.join("\n")}\n}\n\n${variables(s, "ukibori-", "0 0 #0000")}\n`;
 }
 
 function toJson(s) {
@@ -196,13 +197,13 @@ function toJson(s) {
 }
 
 function commandFor(s) {
-  const d = DEFAULTS, out = ["node scripts/ukibori.mjs", s.surface];
+  const d = DEFAULTS, out = ["node scripts/ukibori.mjs", `"${s.surface}"`];
   if (s.azimuth !== d.azimuth || s.altitude !== d.altitude) out.push("--light", `${s.azimuth},${s.altitude}`);
   if (s.softness !== d.softness) out.push("--softness", String(s.softness));
   if (s.strength !== d.strength) out.push("--strength", String(s.strength));
   if (s.layers !== d.layers) out.push("--layers", String(s.layers));
   if (s.levels.join(",") !== d.levels.join(",")) out.push("--levels", s.levels.join(","));
-  if (s.dark) out.push("--dark", s.dark);
+  if (s.dark) out.push("--dark", `"${s.dark}"`);
   if (!s.tint) out.push("--no-tint");
   if (s.hex) out.push("--hex");
   return out.join(" ");
@@ -457,10 +458,14 @@ function main(argv) {
   const fns = { text, css: toCss, tailwind: toTailwind, json: toJson };
   if (!fns[format]) return fail(`--format is text, css, tailwind or json, not ${format}.`);
   console.log(fns[format](s).replace(/\n$/, ""));
+  const note = elevation(s).note;
+  if (note && format !== "text") process.stderr.write(`Note: ${note}\n`);
   if (v.html || v.out) {
     const path = resolve(v.out ?? join(tmpdir(), "ukibori", `ukibori-${s.surface.slice(1)}.html`));
-    mkdirSync(dirname(path), { recursive: true });
-    writeFileSync(path, page(s));
+    try {
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(path, page(s));
+    } catch (err) { return fail(`Can't write the page to ${path} (${err.code || err.message}).`); }
     console.log(`\nHTML: ${path}`);
   }
 }

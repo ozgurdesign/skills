@@ -25,7 +25,7 @@ The one required input is `SURFACE`, the page colour in light mode, as hex (`#RG
 | their dark background | `--dark HEX` |
 | grey or neutral shadows | `--no-tint` |
 | hex colours, older browsers | `--hex` (hex with alpha instead of `oklch()`) |
-| a command the page gave them | run that command, adding `--html` |
+| a command the page gave them | run that command with `scripts/ukibori.mjs` replaced by the full path, adding `--html` |
 
 ### Formats
 
@@ -43,9 +43,9 @@ The page has all three code formats whichever one you ask for. Dark values apply
 1. Open the page for the user. If your client can show a local HTML file itself, use that. Otherwise run `open PATH` on macOS, `xdg-open PATH` on Linux or `start "" PATH` on Windows. If you can't open anything, give the full path.
 2. In chat, write a short summary of the light, the number of levels and how to use the tokens. Don't paste every shadow into chat, since the page shows them.
 3. When the user asked for code, put that output in a fenced code block, unchanged, in addition to the page.
-4. Tell the user they can drag the light on the page and give you the command it shows. When they do, run it as is, with `--html`.
+4. Tell the user they can drag the light on the page and give you the command it shows. When they do, run it with the full script path and `--html`, changing nothing else.
 
-- When the script prints a note about a dark surface, pass it on. It means the user gave their dark background as `SURFACE`; suggest a light surface plus `--dark`.
+- When the script prints a note about a dark surface (in the text output, or on stderr with the code formats), pass it on. It means the user gave their dark background as `SURFACE`; suggest a light surface plus `--dark`.
 - Keep commentary short. One line on use is enough, for example "Level 1 suits cards, level 4 menus, level 5 dialogs".
 
 ## Common mistakes

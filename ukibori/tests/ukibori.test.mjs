@@ -120,11 +120,11 @@ test("json round-trips and carries both modes", () => {
 });
 
 test("command lists only changed flags", () => {
-  assert.equal(commandFor(settings({ surface: "#efe9e1" })), "node scripts/ukibori.mjs #EFE9E1");
+  assert.equal(commandFor(settings({ surface: "#efe9e1" })), 'node scripts/ukibori.mjs "#EFE9E1"');
   assert.equal(commandFor(settings({ surface: "#efe9e1", altitude: 30, tint: false })),
-    "node scripts/ukibori.mjs #EFE9E1 --light 315,30 --no-tint");
+    'node scripts/ukibori.mjs "#EFE9E1" --light 315,30 --no-tint');
   assert.equal(commandFor(settings({ surface: "#efe9e1", layers: 3, levels: "0,2,8", dark: "#1d1d1f", hex: true })),
-    "node scripts/ukibori.mjs #EFE9E1 --layers 3 --levels 0,2,8 --dark #1D1D1F --hex");
+    'node scripts/ukibori.mjs "#EFE9E1" --layers 3 --levels 0,2,8 --dark "#1D1D1F" --hex');
 });
 
 test("cli css equals engine css", () => {
@@ -169,4 +169,33 @@ test("--html prints the path last", () => {
   const lines = run("#efe9e1", "--html", "--out", out).stdout.trim().split("\n");
   assert.equal(lines.at(-1), `HTML: ${out}`);
   assert.ok(existsSync(out));
+});
+
+test("the page's command runs as is in a shell", () => {
+  const s = settings({ surface: "#a1b2c3", azimuth: 330, altitude: 57, strength: 0.35, levels: "0,2,4,8", dark: "#141416", hex: true });
+  const cmd = commandFor(s).replace("node scripts/ukibori.mjs", `"${process.execPath}" "${SCRIPT}"`) + " --format json";
+  const r = spawnSync("sh", ["-c", cmd], { encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.stdout.trim(), toJson(s).trim());
+});
+
+test("the dark-surface note reaches stderr in code formats, keeping stdout clean", () => {
+  for (const f of ["css", "tailwind", "json"]) {
+    const r = run("#000000", "--format", f);
+    assert.match(r.stderr, /--dark/, f);
+    assert.doesNotMatch(r.stdout, /Note/, f);
+  }
+});
+
+test("an unwritable --out fails with one line", () => {
+  const r = run("#efe9e1", "--out", mkdtempSync(join(tmpdir(), "ukibori-dir-")));
+  assert.equal(r.status, 1);
+  assert.equal(r.stderr.trim().split("\n").length, 1);
+  assert.match(r.stderr, /^ukibori: /);
+});
+
+test("tailwind level 0 keeps rings working", () => {
+  const tw = toTailwind(settings({ surface: "#efe9e1" }));
+  assert.match(tw, /--ukibori-shadow-0: 0 0 #0000;/);
+  assert.doesNotMatch(tw, /--ukibori-shadow-\d+: none/);
 });
