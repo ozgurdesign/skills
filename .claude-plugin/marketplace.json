@@ -1,0 +1,12 @@
+{
+  "name": "ozgur-skills",
+  "description": "Agent Skills by ozgurdesign",
+  "owner": { "name": "ozgurdesign" },
+  "plugins": [
+    {
+      "name": "polite-fog",
+      "source": "./polite-fog",
+      "description": "Warm, non-committal replies in the British and English-Canadian register, plus a decoder for the ones you receive"
+    }
+  ]
+}

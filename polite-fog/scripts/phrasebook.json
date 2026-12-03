@@ -1,0 +1,357 @@
+{
+  "about": "Conventional readings of warm, indirect English phrases. 'usually_means' is the reading an in-group listener in Britain or English Canada is likely to take; context, tone and relationship can change it. Register: uk, ca or both.",
+  "entries": [
+    {
+      "phrase": "Once things settle down",
+      "pattern": "once things (settle|calm|quiet)",
+      "usually_means": "Probably never. No date, and things never settle.",
+      "mechanism": "indefinite deferral",
+      "register": "both",
+      "role": "hinge"
+    },
+    {
+      "phrase": "I'll have a proper look",
+      "pattern": "(have|take) a proper look",
+      "usually_means": "A look that is promised and rarely taken.",
+      "mechanism": "indefinite deferral",
+      "register": "uk",
+      "role": "hinge"
+    },
+    {
+      "phrase": "I'll take a closer look",
+      "pattern": "take a closer look (once|when|later|soon|at some point)",
+      "usually_means": "A look that is promised and rarely taken.",
+      "mechanism": "indefinite deferral",
+      "register": "ca",
+      "role": "hinge"
+    },
+    {
+      "phrase": "I'll keep it in mind / I'll bear it in mind",
+      "pattern": "(keep|bear) (it|that|this|you) in mind",
+      "usually_means": "Noted and filed away. Nothing will happen unless you raise it again.",
+      "mechanism": "conventional dismissal",
+      "register": "both",
+      "role": "hinge"
+    },
+    {
+      "phrase": "Let me see how the next few weeks shape up",
+      "pattern": "see how .{0,30}shapes? up",
+      "usually_means": "Leaning no, and hoping it lapses.",
+      "mechanism": "indefinite deferral",
+      "register": "both",
+      "role": "hinge"
+    },
+    {
+      "phrase": "It's on my radar",
+      "pattern": "on my radar",
+      "usually_means": "Aware of it, not planning to act.",
+      "mechanism": "indefinite deferral",
+      "register": "both",
+      "role": "hinge"
+    },
+    {
+      "phrase": "I'll be curious to see where you take it",
+      "pattern": "curious to see where",
+      "usually_means": "No verdict, and no further involvement. The next move is yours.",
+      "mechanism": "token agreement",
+      "register": "both",
+      "role": "hinge"
+    },
+    {
+      "phrase": "We should catch up at some point / grab coffee sometime",
+      "pattern": "(catch up|grab (a )?coffee|get together|grab a drink)[^.?!]{0,40}(some ?time|at some point|one of these days)",
+      "usually_means": "Friendly, with no plan. Nobody books it.",
+      "mechanism": "indefinite deferral",
+      "register": "both",
+      "role": "hinge"
+    },
+    {
+      "phrase": "I'll think about it",
+      "pattern": "I'?ll (have a )?think (about it|on it)",
+      "usually_means": "Usually no.",
+      "mechanism": "indefinite deferral",
+      "register": "both",
+      "role": "hinge"
+    },
+    {
+      "phrase": "Still meaning to!",
+      "pattern": "still meaning to",
+      "usually_means": "Hasn't happened and isn't scheduled.",
+      "mechanism": "indefinite deferral",
+      "register": "both",
+      "role": "hinge"
+    },
+    {
+      "phrase": "Let's circle back / let's park that",
+      "pattern": "circle back|park (that|this|it)",
+      "usually_means": "Dropped for now, likely for good.",
+      "mechanism": "indefinite deferral",
+      "register": "both",
+      "role": "hinge"
+    },
+    {
+      "phrase": "I'll run it past the team",
+      "pattern": "run (it|this|that) (past|by) (the team|a few people|everyone)",
+      "usually_means": "Diffusing the decision. Often a slow no.",
+      "mechanism": "indefinite deferral",
+      "register": "both",
+      "role": "hinge"
+    },
+    {
+      "phrase": "That's a wonderful idea",
+      "pattern": "(wonderful|lovely|brilliant|great) idea",
+      "usually_means": "Warmth toward the idea, not a commitment to it. With no follow-up, read it as no.",
+      "mechanism": "token agreement",
+      "register": "both",
+      "role": "praise"
+    },
+    {
+      "phrase": "That's very interesting",
+      "pattern": "(very|really|most) interesting",
+      "usually_means": "In British usage, often 'I'm not convinced.' Taken at face value elsewhere.",
+      "mechanism": "token agreement",
+      "register": "uk",
+      "role": "praise"
+    },
+    {
+      "phrase": "Thanks for thinking of me / very kind of you to think of me",
+      "pattern": "(kind of you|thanks? (you )?for thinking) .{0,20}(of|think of) me",
+      "usually_means": "Sincere thanks, and often the run-up to a soft no.",
+      "mechanism": "token agreement",
+      "register": "both",
+      "role": "praise"
+    },
+    {
+      "phrase": "That sounds fun",
+      "pattern": "(sounds|could be) (like )?(so much )?fun",
+      "usually_means": "Mild interest, no commitment.",
+      "mechanism": "token agreement",
+      "register": "ca",
+      "role": "praise"
+    },
+    {
+      "phrase": "With the greatest respect",
+      "pattern": "with (the greatest|all due|great) respect",
+      "usually_means": "In formal or workplace British usage, I think you're wrong, possibly foolish.",
+      "mechanism": "conventional dismissal",
+      "register": "uk",
+      "role": "verdict"
+    },
+    {
+      "phrase": "That's a brave decision",
+      "pattern": "(brave|bold) (decision|choice|proposal|move)",
+      "usually_means": "In formal, workplace or ironic British usage, I think it's a mistake.",
+      "mechanism": "conventional dismissal",
+      "register": "uk",
+      "role": "verdict"
+    },
+    {
+      "phrase": "Interesting choice",
+      "pattern": "interesting (choice|decision|take)",
+      "usually_means": "I don't like it.",
+      "mechanism": "conventional dismissal",
+      "register": "uk",
+      "role": "verdict"
+    },
+    {
+      "phrase": "I hear what you say",
+      "pattern": "I hear what you( say|'re saying)",
+      "usually_means": "I disagree and don't want to discuss it further.",
+      "mechanism": "conventional dismissal",
+      "register": "both",
+      "role": "verdict"
+    },
+    {
+      "phrase": "Not bad",
+      "pattern": "\\bnot (too |half )?bad\\b",
+      "usually_means": "Good, sometimes very good.",
+      "mechanism": "litotes",
+      "register": "both",
+      "role": "verdict"
+    },
+    {
+      "phrase": "Quite good",
+      "pattern": "\\bquite good\\b",
+      "usually_means": "In British usage, mildly disappointing. In North American usage, good.",
+      "mechanism": "litotes",
+      "register": "uk",
+      "role": "verdict"
+    },
+    {
+      "phrase": "Not quite what we had in mind",
+      "pattern": "not quite what (we|I) (had in mind|were expecting|expected)",
+      "usually_means": "Off brief. Needs substantial revision.",
+      "mechanism": "litotes",
+      "register": "both",
+      "role": "verdict"
+    },
+    {
+      "phrase": "A bit ambitious",
+      "pattern": "a (bit|touch|little) ambitious",
+      "usually_means": "Unrealistic.",
+      "mechanism": "litotes",
+      "register": "both",
+      "role": "verdict"
+    },
+    {
+      "phrase": "Just a few minor comments",
+      "pattern": "(a few|some) (minor|small) (comments|tweaks|thoughts|points)",
+      "usually_means": "Possibly substantial changes. Read the comments before relaxing.",
+      "mechanism": "litotes",
+      "register": "both",
+      "role": "verdict"
+    },
+    {
+      "phrase": "I was a bit disappointed",
+      "pattern": "a (bit|little|touch) disappointed",
+      "usually_means": "Annoyed, possibly very.",
+      "mechanism": "litotes",
+      "register": "both",
+      "role": "verdict"
+    },
+    {
+      "phrase": "It's not the end of the world",
+      "pattern": "not the end of the world",
+      "usually_means": "It is a problem, and they would like it fixed.",
+      "mechanism": "litotes",
+      "register": "both",
+      "role": "verdict"
+    },
+    {
+      "phrase": "Perhaps you could consider",
+      "pattern": "perhaps you (could|might) (consider|think about|want to)",
+      "usually_means": "Please do this.",
+      "mechanism": "hedging",
+      "register": "both",
+      "role": "request"
+    },
+    {
+      "phrase": "I might be able to swing by",
+      "pattern": "might be able to (swing|drop|make)",
+      "usually_means": "Probably not coming.",
+      "mechanism": "hedging",
+      "register": "ca",
+      "role": "hinge"
+    },
+    {
+      "phrase": "Possibly / maybe",
+      "pattern": "\\b(possibly|maybe|perhaps)\\b",
+      "usually_means": "On its own, usually no. Inside a sentence, a softener that lowers the odds.",
+      "mechanism": "hedging",
+      "register": "both",
+      "role": "hedge"
+    },
+    {
+      "phrase": "Sorry to bother you / sorry, but",
+      "pattern": "sorry (to (bother|bug|jump in|be a pain)|,? but)",
+      "usually_means": "A friendly opener. No fault is admitted.",
+      "mechanism": "apology as discourse marker",
+      "register": "both",
+      "role": "softener"
+    },
+    {
+      "phrase": "No worries",
+      "pattern": "no worries",
+      "usually_means": "Fine. Occasionally it was a worry and they'd rather not say.",
+      "mechanism": "apology as discourse marker",
+      "register": "both",
+      "role": "softener"
+    },
+    {
+      "phrase": "We should definitely do something soon",
+      "pattern": "we should (definitely |totally )?(do something|get together|hang out) soon",
+      "usually_means": "Friendly, no plan. Nobody books it.",
+      "mechanism": "indefinite deferral",
+      "register": "ca",
+      "role": "hinge"
+    },
+    {
+      "phrase": "I'll see if I can make it work",
+      "pattern": "see if I can make (it|that|this) work",
+      "usually_means": "Leaning no.",
+      "mechanism": "hedging",
+      "register": "ca",
+      "role": "hinge"
+    },
+    {
+      "phrase": "Let's touch base after the holidays / the new year",
+      "pattern": "touch base (after|in|once|when)",
+      "usually_means": "Pushed past the horizon. Rarely revisited.",
+      "mechanism": "indefinite deferral",
+      "register": "ca",
+      "role": "hinge"
+    },
+    {
+      "phrase": "That's so sweet of you to ask",
+      "pattern": "so (sweet|nice|kind) of you to (ask|think of me|invite me)",
+      "usually_means": "Sincere thanks, and often the run-up to a soft no.",
+      "mechanism": "token agreement",
+      "register": "ca",
+      "role": "praise"
+    },
+    {
+      "phrase": "No rush at all",
+      "pattern": "no rush (at all)?",
+      "usually_means": "Sincere, or a hint that they aren't rushing either.",
+      "mechanism": "apology as discourse marker",
+      "register": "ca",
+      "role": "softener"
+    },
+    {
+      "phrase": "I'll certainly give it some thought",
+      "pattern": "give it some (thought|consideration)",
+      "usually_means": "Usually no.",
+      "mechanism": "indefinite deferral",
+      "register": "uk",
+      "role": "hinge"
+    },
+    {
+      "phrase": "Do let's try to find a date",
+      "pattern": "(do )?let'?s try (and|to) find a (date|time)",
+      "usually_means": "Warm and open-ended. Nobody proposes the date.",
+      "mechanism": "indefinite deferral",
+      "register": "uk",
+      "role": "hinge"
+    },
+    {
+      "phrase": "You must be so pleased",
+      "pattern": "you must be (so |very |terribly )?(pleased|proud|chuffed)",
+      "usually_means": "Praise for the person, not a verdict on the work.",
+      "mechanism": "token agreement",
+      "register": "uk",
+      "role": "praise"
+    },
+    {
+      "phrase": "I wouldn't want to hold you up",
+      "pattern": "wouldn'?t want to hold (you|things) up",
+      "usually_means": "Go ahead without me.",
+      "mechanism": "conventional dismissal",
+      "register": "uk",
+      "role": "hinge"
+    },
+    {
+      "phrase": "I'll sleep on it",
+      "pattern": "\\bsleep on (it|this|that)\\b",
+      "usually_means": "Probably no. If it were a yes, they would say so now.",
+      "mechanism": "indefinite deferral",
+      "register": "both",
+      "role": "hinge"
+    },
+    {
+      "phrase": "Leave it with me",
+      "pattern": "\\bleave (it|this|that) with me\\b",
+      "usually_means": "I've heard you. Don't chase this, and don't expect much.",
+      "mechanism": "indefinite deferral",
+      "register": "uk",
+      "role": "hinge"
+    },
+    {
+      "phrase": "When time permits",
+      "pattern": "\\bwhen time (permits|allows)\\b",
+      "usually_means": "Low priority. It may never happen.",
+      "mechanism": "indefinite deferral",
+      "register": "both",
+      "role": "hinge"
+    }
+  ]
+}
