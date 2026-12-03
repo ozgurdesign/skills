@@ -1,6 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { normalizeHex, settings, elevation, toCss, toTailwind, toJson, commandFor } from "../scripts/ukibori.mjs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import vm from "node:vm";
+import { normalizeHex, settings, elevation, toCss, toTailwind, toJson, commandFor, engineSource, page } from "../scripts/ukibori.mjs";
+
+const SCRIPT = fileURLToPath(new URL("../scripts/ukibori.mjs", import.meta.url));
+const run = (...a) => spawnSync(process.execPath, [SCRIPT, ...a], { encoding: "utf8" });
 
 const lightness = (css) => [...css.matchAll(/oklch\(([\d.]+) /g)].map((m) => +m[1]);
 const biggest = (layers) => layers.filter((l) => !l.inset).reduce((a, b) => (b.blur > a.blur ? b : a));
@@ -116,4 +125,48 @@ test("command lists only changed flags", () => {
     "node scripts/ukibori.mjs #EFE9E1 --light 315,30 --no-tint");
   assert.equal(commandFor(settings({ surface: "#efe9e1", layers: 3, levels: "0,2,8", dark: "#1d1d1f", hex: true })),
     "node scripts/ukibori.mjs #EFE9E1 --layers 3 --levels 0,2,8 --dark #1D1D1F --hex");
+});
+
+test("cli css equals engine css", () => {
+  assert.equal(run("#efe9e1", "--format", "css").stdout.trim(), toCss(settings({ surface: "#efe9e1" })).trim());
+});
+
+test("cli flags reach the engine", () => {
+  const out = run("e6eef7", "--light", "200,30", "--softness", "0.2", "--layers", "3", "--no-tint", "--format", "json").stdout;
+  const want = toJson(settings({ surface: "#e6eef7", azimuth: 200, altitude: 30, softness: 0.2, layers: 3, tint: false }));
+  assert.equal(out.trim(), want.trim());
+});
+
+test("page engine equals cli", () => {
+  const ctx = vm.createContext({});
+  vm.runInContext(engineSource(), ctx);
+  const opts = { surface: "#e6eef7", azimuth: 200, altitude: 30, softness: 0.2, layers: 3, tint: false };
+  assert.equal(vm.runInContext(`toTailwind(settings(${JSON.stringify(opts)}))`, ctx), toTailwind(settings(opts)));
+  assert.equal(vm.runInContext(`commandFor(settings(${JSON.stringify(opts)}))`, ctx), commandFor(settings(opts)));
+});
+
+test("page carries the engine and is offline", () => {
+  const h = page(settings({ surface: "#efe9e1" }));
+  assert.ok(h.includes(engineSource()));
+  assert.ok(!/(src|href)=["']?https?:/.test(h));
+  assert.ok(!/@import\s+(url\(|["']https?:)|url\(\s*["']?https?:/.test(h));
+});
+
+test("bad input exits 1 with one line", () => {
+  for (const a of [["#efe9e1", "--layers", "0"], ["#efe9e1", "--levels", "3,1"], ["#efe9e1", "--levels", "-2"],
+    ["#efe9e1", "--light", "400,50"], ["#efe9e1", "--light", "315,5"], ["red"], [], ["#efe9e1", "--bogus"]]) {
+    const r = run(...a);
+    assert.equal(r.status, 1, a.join(" "));
+    assert.equal(r.stderr.trim().split("\n").length, 1, a.join(" "));
+    assert.match(r.stderr, /^ukibori: /);
+  }
+});
+
+test("dark surface prints the note", () => assert.match(run("#1d1d1f").stdout, /--dark/));
+
+test("--html prints the path last", () => {
+  const out = join(mkdtempSync(join(tmpdir(), "ukibori-")), "p.html");
+  const lines = run("#efe9e1", "--html", "--out", out).stdout.trim().split("\n");
+  assert.equal(lines.at(-1), `HTML: ${out}`);
+  assert.ok(existsSync(out));
 });
