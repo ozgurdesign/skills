@@ -12,6 +12,11 @@
       "name": "irodori",
       "source": "./irodori",
       "description": "Palettes from one colour. Scales, harmonies, blends, 12-step themes for Tailwind CSS, and WCAG 2 and APCA contrast checks with fixes"
+    },
+    {
+      "name": "ukibori",
+      "source": "./ukibori",
+      "description": "Elevation from one light. Shadows and surfaces for every level, light and dark, as CSS, Tailwind CSS v4 or JSON, with a page where you drag the light"
     }
   ]
 }
