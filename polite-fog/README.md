@@ -75,14 +75,13 @@ git clone https://github.com/ozgurdesign/skills.git
 cp -R skills/polite-fog ~/.agents/skills/
 ```
 
-That folder suits Codex, Cline, Pi, Warp and Zed. For other agents, swap in their folder:
+That folder suits Codex, Cline, Gemini CLI, Pi, Warp and Zed. For other agents, swap in their folder:
 
 | Agent | Global skills folder |
 |---|---|
-| Codex, Cline, Pi, Warp, Zed | `~/.agents/skills/` |
+| Codex, Cline, Gemini CLI, Pi, Warp, Zed | `~/.agents/skills/` |
 | Claude Code | `~/.claude/skills/` |
 | Cursor | `~/.cursor/skills/` |
-| Gemini CLI | `~/.gemini/skills/` |
 | GitHub Copilot | `~/.copilot/skills/` |
 | Goose | `~/.config/goose/skills/` |
 | Kiro CLI | `~/.kiro/skills/` |
