@@ -160,6 +160,53 @@ function elevation(s) {
     : null;
   return { light: mode("light", lightSurfaces), dark: mode("dark", darkSurfaces), note };
 }
+function tokenLines(mode, prefix, pad) {
+  const out = [];
+  mode.surfaces.forEach((v, i) => out.push(`${pad}--${prefix}surface-${i}: ${v};`));
+  mode.shadows.forEach((v, i) => out.push(`${pad}--${prefix}shadow-${i}: ${v.split(", ").join(`,\n${pad}  `)};`));
+  return out.join("\n");
+}
+
+function variables(s, prefix) {
+  const e = elevation(s);
+  return [
+    `:root {\n${tokenLines(e.light, prefix, "  ")}\n}`,
+    `.dark {\n${tokenLines(e.dark, prefix, "  ")}\n}`,
+    `@media (prefers-color-scheme: dark) {\n  :root:not(.light) {\n${tokenLines(e.dark, prefix, "    ")}\n  }\n}`,
+  ].join("\n\n");
+}
+
+function toCss(s) {
+  return variables(s, "") + "\n";
+}
+
+function toTailwind(s) {
+  const n = s.levels.length;
+  const map = [];
+  for (let i = 0; i < n; i++) map.push(`  --color-surface-${i}: var(--ukibori-surface-${i});`);
+  for (let i = 0; i < n; i++) map.push(`  --shadow-${i}: var(--ukibori-shadow-${i});`);
+  return `/* After @import "tailwindcss". Gives bg-surface-N and shadow-N, which switch to dark on their own. */\n\n`
+    + `@theme inline {\n${map.join("\n")}\n}\n\n${variables(s, "ukibori-")}\n`;
+}
+
+function toJson(s) {
+  const e = elevation(s);
+  const pick = (m) => ({ surfaces: m.surfaces, shadows: m.shadows });
+  return JSON.stringify({ settings: s, light: pick(e.light), dark: pick(e.dark) }, null, 2);
+}
+
+function commandFor(s) {
+  const d = DEFAULTS, out = ["node scripts/ukibori.mjs", s.surface];
+  if (s.azimuth !== d.azimuth || s.altitude !== d.altitude) out.push("--light", `${s.azimuth},${s.altitude}`);
+  if (s.softness !== d.softness) out.push("--softness", String(s.softness));
+  if (s.strength !== d.strength) out.push("--strength", String(s.strength));
+  if (s.layers !== d.layers) out.push("--layers", String(s.layers));
+  if (s.levels.join(",") !== d.levels.join(",")) out.push("--levels", s.levels.join(","));
+  if (s.dark) out.push("--dark", s.dark);
+  if (!s.tint) out.push("--no-tint");
+  if (s.hex) out.push("--hex");
+  return out.join(" ");
+}
 // --- engine end ---
 
-export { normalizeHex, hexToOklch, oklchToHex, settings, elevation };
+export { normalizeHex, hexToOklch, oklchToHex, settings, elevation, toCss, toTailwind, toJson, commandFor };

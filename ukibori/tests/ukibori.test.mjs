@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { normalizeHex, settings, elevation } from "../scripts/ukibori.mjs";
+import { normalizeHex, settings, elevation, toCss, toTailwind, toJson, commandFor } from "../scripts/ukibori.mjs";
 
 const lightness = (css) => [...css.matchAll(/oklch\(([\d.]+) /g)].map((m) => +m[1]);
 const biggest = (layers) => layers.filter((l) => !l.inset).reduce((a, b) => (b.blur > a.blur ? b : a));
@@ -85,4 +85,35 @@ test("hex output gives rrggbbaa colours", () => {
   const e = elevation(settings({ surface: "#efe9e1", hex: true }));
   assert.match(e.light.shadows[3], /#[0-9A-F]{8}/);
   assert.match(e.dark.surfaces[2], /^#[0-9A-F]{6}$/);
+});
+
+test("css has light, dark class and guarded media query", () => {
+  const css = toCss(settings({ surface: "#efe9e1" }));
+  assert.match(css, /:root \{[\s\S]*--surface-0: #EFE9E1;/);
+  assert.match(css, /\.dark \{[\s\S]*--shadow-5:/);
+  assert.match(css, /@media \(prefers-color-scheme: dark\) \{\s*:root:not\(\.light\) \{/);
+});
+
+test("tailwind maps theme tokens inline onto runtime variables", () => {
+  const tw = toTailwind(settings({ surface: "#efe9e1" }));
+  assert.match(tw, /@theme inline \{/);
+  assert.match(tw, /--shadow-3: var\(--ukibori-shadow-3\);/);
+  assert.match(tw, /--color-surface-3: var\(--ukibori-surface-3\);/);
+  assert.match(tw, /\.dark \{[\s\S]*--ukibori-shadow-5:/);
+  assert.doesNotMatch(tw, /--shadow-\d+: var\(--shadow-/);
+});
+
+test("json round-trips and carries both modes", () => {
+  const j = JSON.parse(toJson(settings({ surface: "#efe9e1" })));
+  assert.equal(j.light.shadows.length, 6);
+  assert.equal(j.dark.surfaces.length, 6);
+  assert.equal(j.settings.surface, "#EFE9E1");
+});
+
+test("command lists only changed flags", () => {
+  assert.equal(commandFor(settings({ surface: "#efe9e1" })), "node scripts/ukibori.mjs #EFE9E1");
+  assert.equal(commandFor(settings({ surface: "#efe9e1", altitude: 30, tint: false })),
+    "node scripts/ukibori.mjs #EFE9E1 --light 315,30 --no-tint");
+  assert.equal(commandFor(settings({ surface: "#efe9e1", layers: 3, levels: "0,2,8", dark: "#1d1d1f", hex: true })),
+    "node scripts/ukibori.mjs #EFE9E1 --layers 3 --levels 0,2,8 --dark #1D1D1F --hex");
 });
