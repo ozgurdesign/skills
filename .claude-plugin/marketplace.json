@@ -7,6 +7,11 @@
       "name": "polite-fog",
       "source": "./polite-fog",
       "description": "Warm, non-committal replies in the British and English-Canadian register, plus a decoder for the ones you receive"
+    },
+    {
+      "name": "irodori",
+      "source": "./irodori",
+      "description": "Palettes from one colour. Scales, harmonies, blends, 12-step themes for Tailwind CSS, and WCAG 2 and APCA contrast checks with fixes"
     }
   ]
 }

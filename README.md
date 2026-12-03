@@ -2,9 +2,8 @@
 
 Agent skills by Oz Gultekin. Each folder is one skill, with its own README.
 
-| Skill | What it does |
-|---|---|
-| [polite-fog](polite-fog/) | Warm, non-committal replies in the British and English-Canadian register, plus a decoder for the ones you receive |
+- **[polite-fog](polite-fog/)**. Warm, non-committal replies in the British and English-Canadian register, plus a decoder for the ones you receive.
+- **[irodori](irodori/)**. Palettes from one colour. Scales, harmonies, blends, 12-step themes for Tailwind CSS, and contrast checks with fixes.
 
 ## Install one skill
 
